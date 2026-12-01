@@ -1,0 +1,772 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Sweet Time • EST ↔ IST</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Pacifico, Playfair Display, and Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vanilla: '#FFF9F2',
+            cream: '#FFF2E2',
+            frosting: '#FFE5EC',
+            berry: '#FF8FA3',
+            berryDark: '#E05773',
+            cinnamon: '#5C3A21',
+            cocoa: '#7F5539',
+            butterscotch: '#F4A261',
+            caramel: '#E76F51',
+            sage: '#D8E2DC',
+            mint: '#BCE0D4',
+          },
+          fontFamily: {
+            script: ['Pacifico', 'cursive'],
+            serif: ['Playfair Display', 'serif'],
+            sans: ['Quicksand', 'sans-serif'],
+          },
+          boxShadow: {
+            bakery: '0 10px 25px -5px rgba(92, 58, 33, 0.08), 0 8px 10px -6px rgba(255, 143, 163, 0.15)',
+            soft: '0 4px 14px rgba(92, 58, 33, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom bakery patterns, floating animations, and clean inputs */
+    body {
+      background-color: #FFF9F2;
+      background-image:
+        radial-gradient(#F8BBD0 1.2px, transparent 1.2px),
+        radial-gradient(#F4A261 1.2px, #FFF9F2 1.2px);
+      background-size: 44px 44px;
+      background-position: 0 0, 22px 22px;
+      color: #5C3A21;
+      font-family: 'Quicksand', sans-serif;
+      overflow-x: hidden;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(-5deg); }
+    }
+
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    .animate-float-slow {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    .animate-float-reverse {
+      animation: floatReverse 6s ease-in-out infinite;
+    }
+
+    .animate-heart {
+      animation: pulseHeart 1.8s ease-in-out infinite;
+    }
+
+    /* Custom styling for date & time inputs so they look cozy on iOS/Android/Desktop */
+    input[type="time"],
+    input[type="date"] {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: #FFF9F2;
+      border: 2px solid #F8BBD0;
+      color: #5C3A21;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      border-radius: 1rem;
+      padding: 0.65rem 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    input[type="time"]:focus,
+    input[type="date"]:focus {
+      outline: none;
+      border-color: #FF8FA3;
+      box-shadow: 0 0 0 4px rgba(255, 143, 163, 0.2);
+      background-color: #FFFFFF;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 2px solid #FFE5EC;
+    }
+
+    /* Toast notification transition */
+    #toast {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-frosting selection:text-cinnamon">
+
+  <!-- Subtle Floating Bakery Decorations -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-45" aria-hidden="true">
+    <div class="absolute top-8 left-4 sm:left-12 text-3xl sm:text-4xl animate-float-slow">🥐</div>
+    <div class="absolute top-24 right-5 sm:right-16 text-3xl sm:text-4xl animate-float-reverse">🧁</div>
+    <div class="absolute bottom-28 left-6 sm:left-16 text-2xl sm:text-3xl animate-float-reverse">🍓</div>
+    <div class="absolute bottom-16 right-6 sm:right-14 text-3xl sm:text-4xl animate-float-slow">🥞</div>
+    <div class="absolute top-1/2 left-2 text-xl animate-float-slow hidden md:block">✨</div>
+    <div class="absolute top-1/3 right-4 text-xl animate-float-reverse hidden md:block">💕</div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="relative z-10 w-full max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-6 sm:space-y-8">
+
+    <!-- Romantic Bakery Header -->
+    <header class="text-center space-y-2">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-frosting/80 border border-berry/30 text-cinnamon text-xs sm:text-sm font-bold shadow-soft">
+        <span>👩‍🍳 Baked with Love Across Miles</span>
+        <span class="text-berryDark">•</span>
+        <span id="offsetBadge">Calculating offset...</span>
+      </div>
+
+      <h1 class="font-script text-4xl sm:text-5xl md:text-6xl text-cinnamon drop-shadow-sm pt-1">
+        Our Sweet Time
+      </h1>
+      <p class="text-cocoa font-semibold text-sm sm:text-base max-w-md mx-auto">
+        No matter the ocean between us, every hour rises sweeter with you.
+      </p>
+    </header>
+
+    <!-- Live Side-by-Side Clocks Section -->
+    <section aria-label="Live Clocks" class="glass-card rounded-3xl p-5 sm:p-7 shadow-bakery">
+      <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+
+        <!-- EST / Your Time Card -->
+        <div class="md:col-span-5 bg-gradient-to-br from-vanilla to-cream rounded-2xl p-4 sm:p-5 border-2 border-butterscotch/30 text-center relative overflow-hidden">
+          <div class="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-cocoa mb-1">
+            <span>🇺🇸</span>
+            <span id="estZoneLabel">EST (New York)</span>
+          </div>
+          <div id="liveEstTime" class="font-serif text-3xl sm:text-4xl font-bold text-cinnamon tracking-tight my-1">
+            --:--:-- --
+          </div>
+          <div id="liveEstDate" class="text-xs sm:text-sm font-semibold text-cocoa mb-3">
+            Loading date...
+          </div>
+          <div id="estVibeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-butterscotch/40 text-xs font-bold text-cinnamon shadow-sm">
+            <span>☕</span> <span>Checking vibe...</span>
+          </div>
+        </div>
+
+        <!-- Romantic Distance Bridge -->
+        <div class="md:col-span-1 flex md:flex-col items-center justify-center py-1">
+          <div class="h-0.5 w-12 md:w-0.5 md:h-8 border-t-2 md:border-t-0 md:border-l-2 border-dashed border-berry"></div>
+          <div class="mx-2 md:my-2 w-10 h-10 rounded-full bg-frosting border-2 border-berry/40 flex items-center justify-center shadow-sm animate-heart" title="Connected across 8,000 miles">
+            <!-- Cute Cupcake + Heart SVG -->
+            <svg class="w-5 h-5 text-berryDark" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+          <div class="h-0.5 w-12 md:w-0.5 md:h-8 border-t-2 md:border-t-0 md:border-l-2 border-dashed border-berry"></div>
+        </div>
+
+        <!-- IST / Her Time Card -->
+        <div class="md:col-span-5 bg-gradient-to-br from-frosting/50 to-vanilla rounded-2xl p-4 sm:p-5 border-2 border-berry/40 text-center relative overflow-hidden">
+          <div class="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-berryDark mb-1">
+            <span>🇮🇳</span>
+            <span>IST (India) • Her Kitchen</span>
+          </div>
+          <div id="liveIstTime" class="font-serif text-3xl sm:text-4xl font-bold text-cinnamon tracking-tight my-1">
+            --:--:-- --
+          </div>
+          <div id="liveIstDate" class="text-xs sm:text-sm font-semibold text-cocoa mb-3">
+            Loading date...
+          </div>
+          <div id="istVibeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-berry/40 text-xs font-bold text-cinnamon shadow-sm">
+            <span>🧁</span> <span>Checking vibe...</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Bi-Directional Vice-Versa Time Converter -->
+    <section aria-label="Time Converter" class="glass-card rounded-3xl p-5 sm:p-7 shadow-bakery space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-frosting pb-4">
+        <div>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-cinnamon flex items-center gap-2">
+            <span>🕰️</span>
+            <span>Sweet Time Converter</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-cocoa font-semibold">
+            Edit either side—the other updates automatically!
+          </p>
+        </div>
+
+        <button
+          id="resetNowBtn"
+          type="button"
+          class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cream hover:bg-butterscotch/30 active:scale-95 text-cinnamon font-bold text-xs sm:text-sm border border-butterscotch/50 transition cursor-pointer shadow-sm"
+        >
+          <span>🔄</span>
+          <span>Reset to Now</span>
+        </button>
+      </div>
+
+      <!-- Two Synced Converter Boxes -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <!-- Left Input: EST / EDT -->
+        <div class="bg-vanilla rounded-2xl p-4 sm:p-5 border-2 border-butterscotch/40 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm sm:text-base text-cinnamon flex items-center gap-1.5">
+              <span>🇺🇸</span>
+              <span id="convEstHeader">EST Time</span>
+            </span>
+            <span id="estRelativeDay" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cream text-cocoa border border-butterscotch/30">
+              Today
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="estTimeInput" class="block text-xs font-bold text-cocoa mb-1">Pick Time</label>
+              <input id="estTimeInput" type="time" class="w-full text-base sm:text-lg" />
+            </div>
+            <div>
+              <label for="estDateInput" class="block text-xs font-bold text-cocoa mb-1">Pick Date</label>
+              <input id="estDateInput" type="date" class="w-full text-sm" />
+            </div>
+          </div>
+
+          <div id="estFriendlySummary" class="text-xs font-semibold text-cocoa pt-1 flex items-center gap-1.5">
+            <span>✨</span> <span>--</span>
+          </div>
+        </div>
+
+        <!-- Right Input: IST -->
+        <div class="bg-frosting/35 rounded-2xl p-4 sm:p-5 border-2 border-berry/40 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm sm:text-base text-cinnamon flex items-center gap-1.5">
+              <span>🇮🇳</span>
+              <span>IST Time (Her Time)</span>
+            </span>
+            <span id="istRelativeDay" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-berryDark border border-berry/30">
+              Today
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="istTimeInput" class="block text-xs font-bold text-cocoa mb-1">Pick Time</label>
+              <input id="istTimeInput" type="time" class="w-full text-base sm:text-lg" />
+            </div>
+            <div>
+              <label for="istDateInput" class="block text-xs font-bold text-cocoa mb-1">Pick Date</label>
+              <input id="istDateInput" type="date" class="w-full text-sm" />
+            </div>
+          </div>
+
+          <div id="istFriendlySummary" class="text-xs font-semibold text-cocoa pt-1 flex items-center gap-1.5">
+            <span>🧁</span> <span>--</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick Call Window Presets -->
+      <div class="pt-1 space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-cocoa">
+          💕 Sweet Call Windows (Tap to Preview):
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-preset-zone="est" data-preset-hour="9" data-preset-min="0"
+            class="preset-btn px-3.5 py-2 rounded-full bg-cream hover:bg-frosting text-cinnamon font-bold text-xs sm:text-sm border border-butterscotch/40 transition active:scale-95 cursor-pointer">
+            ☕ Your 9:00 AM / Her Evening
+          </button>
+          <button type="button" data-preset-zone="ist" data-preset-hour="8" data-preset-min="30"
+            class="preset-btn px-3.5 py-2 rounded-full bg-cream hover:bg-frosting text-cinnamon font-bold text-xs sm:text-sm border border-butterscotch/40 transition active:scale-95 cursor-pointer">
+            🥐 Her 8:30 AM / Your Night
+          </button>
+          <button type="button" data-preset-zone="est" data-preset-hour="22" data-preset-min="30"
+            class="preset-btn px-3.5 py-2 rounded-full bg-cream hover:bg-frosting text-cinnamon font-bold text-xs sm:text-sm border border-butterscotch/40 transition active:scale-95 cursor-pointer">
+            🌙 Late Night Sweet Talk (10:30 PM EST)
+          </button>
+          <button type="button" data-preset-zone="ist" data-preset-hour="21" data-preset-min="0"
+            class="preset-btn px-3.5 py-2 rounded-full bg-cream hover:bg-frosting text-cinnamon font-bold text-xs sm:text-sm border border-butterscotch/40 transition active:scale-95 cursor-pointer">
+            👩‍🍳 Weekend Bake-Along (9:00 PM IST)
+          </button>
+        </div>
+      </div>
+
+      <!-- Copy Date Invite Bar -->
+      <div class="bg-gradient-to-r from-frosting/70 via-cream to-frosting/70 rounded-2xl p-4 border border-berry/30 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-center sm:text-left">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-berryDark block">Ready to send to each other:</span>
+          <p id="invitePreviewText" class="font-bold text-sm sm:text-base text-cinnamon">
+            "Let's call at -- EST / -- IST! 🥐💕"
+          </p>
+        </div>
+
+        <button
+          id="copyInviteBtn"
+          type="button"
+          class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-berry hover:bg-berryDark text-white font-bold text-sm shadow-md active:scale-95 transition cursor-pointer"
+        >
+          <span>💌</span>
+          <span>Copy Date Invite</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Interactive Love Note & Baking Fortune Jar -->
+    <section aria-label="Love Note Jar" class="glass-card rounded-3xl p-5 sm:p-7 shadow-bakery text-center space-y-4">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-frosting border-2 border-berry/40 text-3xl shadow-sm animate-float-slow">
+        🍪
+      </div>
+
+      <div class="space-y-1">
+        <h2 class="font-serif text-xl sm:text-2xl font-bold text-cinnamon">
+          Fresh Out of the Oven Love Note
+        </h2>
+        <p class="text-xs sm:text-sm text-cocoa font-semibold">
+          Whenever you miss me, tap the cookie jar for a sweet reminder
+        </p>
+      </div>
+
+      <div class="max-w-xl mx-auto bg-vanilla rounded-2xl p-5 border-2 border-dashed border-butterscotch/60 min-h-[96px] flex items-center justify-center">
+        <p id="loveNoteText" class="font-serif italic text-base sm:text-lg text-cinnamon leading-relaxed">
+          "You are the sweetest thing out of the oven today, and my favorite part of every single timezone."
+        </p>
+      </div>
+
+      <div>
+        <button
+          id="newNoteBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-butterscotch hover:bg-caramel text-white font-bold text-sm shadow-md active:scale-95 transition cursor-pointer"
+        >
+          <span>✨</span>
+          <span>Pull Another Sweet Note</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sweet Footer -->
+  <footer class="relative z-10 text-center py-6 px-4 text-xs sm:text-sm font-semibold text-cocoa">
+    <p>Made with 🧁, ☕ & endless love • EST ↔ IST</p>
+  </footer>
+
+  <!-- Floating Toast Notification (replaces alert) -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none z-50 bg-cinnamon text-vanilla px-5 py-3 rounded-full shadow-lg font-bold text-sm flex items-center gap-2"
+  >
+    <span>💕</span>
+    <span id="toastMessage">Copied to clipboard!</span>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    (function () {
+      // Timezone identifiers (handles EST/EDT and IST automatically)
+      const TZ_EST = 'America/New_York';
+      const TZ_IST = 'Asia/Kolkata';
+
+      // DOM Elements
+      const liveEstTimeEl = document.getElementById('liveEstTime');
+      const liveEstDateEl = document.getElementById('liveEstDate');
+      const estZoneLabelEl = document.getElementById('estZoneLabel');
+      const estVibeBadgeEl = document.getElementById('estVibeBadge');
+
+      const liveIstTimeEl = document.getElementById('liveIstTime');
+      const liveIstDateEl = document.getElementById('liveIstDate');
+      const istVibeBadgeEl = document.getElementById('istVibeBadge');
+      const offsetBadgeEl = document.getElementById('offsetBadge');
+
+      const convEstHeaderEl = document.getElementById('convEstHeader');
+      const estTimeInput = document.getElementById('estTimeInput');
+      const estDateInput = document.getElementById('estDateInput');
+      const estRelativeDayEl = document.getElementById('estRelativeDay');
+      const estFriendlySummaryEl = document.getElementById('estFriendlySummary');
+
+      const istTimeInput = document.getElementById('istTimeInput');
+      const istDateInput = document.getElementById('istDateInput');
+      const istRelativeDayEl = document.getElementById('istRelativeDay');
+      const istFriendlySummaryEl = document.getElementById('istFriendlySummary');
+
+      const invitePreviewTextEl = document.getElementById('invitePreviewText');
+      const copyInviteBtn = document.getElementById('copyInviteBtn');
+      const resetNowBtn = document.getElementById('resetNowBtn');
+      const loveNoteTextEl = document.getElementById('loveNoteText');
+      const newNoteBtn = document.getElementById('newNoteBtn');
+      const toastEl = document.getElementById('toast');
+      const toastMessageEl = document.getElementById('toastMessage');
+
+      // Sweet bakery-themed romantic notes for her
+      const loveNotes = [
+        "You are the sweetest thing out of the oven today, and my favorite part of every single timezone.",
+        "No matter the 8,000 miles between us, my heart is always right beside you in the kitchen.",
+        "Sending you warm cinnamon roll hugs and strawberry frosting kisses across the ocean!",
+        "If our love were a pastry, it would be warm, flaky, golden, and impossible to resist.",
+        "Every time I check IST, I smile knowing you're out there making the world sweeter.",
+        "You bring more warmth and joy to my life than a fresh batch of chocolate chip cookies.",
+        "Distance is just a temporary recipe—the best part is when we're finally in the same place.",
+        "Keep shining and baking magic today, my love. I'm cheering for you from across the globe!",
+        "Even when our clocks say different hours, my heart is always synced to yours.",
+        "You're the sugar to my coffee, the vanilla to my cream, and my favorite person forever."
+      ];
+      let currentNoteIndex = 0;
+
+      // Helper: Extract date/time parts in a specific IANA timezone
+      function getPartsInZone(date, timeZone) {
+        const formatter = new Intl.DateTimeFormat('en-US', {
+          timeZone,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+          timeZoneName: 'short'
+        });
+
+        const parts = formatter.formatToParts(date);
+        const map = {};
+        for (const p of parts) {
+          map[p.type] = p.value;
+        }
+
+        // Normalize midnight '24' edge case in some browsers
+        const hourNum = parseInt(map.hour, 10) % 24;
+        const hourStr = String(hourNum).padStart(2, '0');
+
+        return {
+          year: parseInt(map.year, 10),
+          month: parseInt(map.month, 10),
+          day: parseInt(map.day, 10),
+          hour: hourNum,
+          minute: parseInt(map.minute, 10),
+          second: parseInt(map.second, 10),
+          dateStr: `${map.year}-${map.month}-${map.day}`,
+          timeStr: `${hourStr}:${map.minute}`,
+          tzShort: map.timeZoneName || ''
+        };
+      }
+
+      // Helper: Convert wall-clock date & time in a target timezone into an exact UTC Date object
+      function zonedWallTimeToDate(dateStr, timeStr, timeZone) {
+        if (!dateStr || !timeStr) return new Date();
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const [hh, mm] = timeStr.split(':').map(Number);
+
+        // Initial UTC guess matching the wall clock digits
+        const utcGuess = Date.UTC(y, m - 1, d, hh, mm, 0);
+
+        // Measure what wall clock time that UTC guess corresponds to in `timeZone`
+        const parts = getPartsInZone(new Date(utcGuess), timeZone);
+        const actualWallAsUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, 0);
+
+        // Adjust by the difference so the resulting instant renders as exact wall time in `timeZone`
+        const diffMs = utcGuess - actualWallAsUtc;
+        let corrected = new Date(utcGuess + diffMs);
+
+        // Second pass for exactness across DST boundaries
+        const verify = getPartsInZone(corrected, timeZone);
+        const verifyUtc = Date.UTC(verify.year, verify.month - 1, verify.day, verify.hour, verify.minute, 0);
+        if (verifyUtc !== utcGuess) {
+          corrected = new Date(corrected.getTime() + (utcGuess - verifyUtc));
+        }
+
+        return corrected;
+      }
+
+      // Helper: Cute bakery activity badge based on local hour
+      function getBakeryVibe(hour, isHerKitchen) {
+        if (hour >= 5 && hour < 9) {
+          return isHerKitchen
+            ? { emoji: '🥐', text: 'Morning Chai & Warm Croissants' }
+            : { emoji: '☕', text: 'Early Coffee & Sunrise' };
+        }
+        if (hour >= 9 && hour < 12) {
+          return isHerKitchen
+            ? { emoji: '👩‍🍳', text: 'Preheating & Morning Prep' }
+            : { emoji: '🥯', text: 'Morning Hustle & Bagels' };
+        }
+        if (hour >= 12 && hour < 17) {
+          return isHerKitchen
+            ? { emoji: '🧁', text: 'Afternoon Baking Magic' }
+            : { emoji: '🥪', text: 'Sunny Afternoon' };
+        }
+        if (hour >= 17 && hour < 21) {
+          return isHerKitchen
+            ? { emoji: '🍓', text: 'Sweet Evening & Frosting' }
+            : { emoji: '🍝', text: 'Cozy Dinner & Wind Down' };
+        }
+        if (hour >= 21 && hour <= 23) {
+          return isHerKitchen
+            ? { emoji: '🫖', text: 'Chamomile Tea & Cozy Night' }
+            : { emoji: '✨', text: 'Stargazing & Missing You' };
+        }
+        return { emoji: '🌙', text: 'Sweet Dreams & Sleepy Time' };
+      }
+
+      // Helper: Format friendly 12-hour string and readable date
+      function format12Hour(date, timeZone) {
+        return new Intl.DateTimeFormat('en-US', {
+          timeZone,
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        }).format(date);
+      }
+
+      function formatReadableDate(date, timeZone) {
+        return new Intl.DateTimeFormat('en-US', {
+          timeZone,
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric'
+        }).format(date);
+      }
+
+      // Calculate exact hour offset between EST/EDT and IST right now
+      function updateHourDifference(now) {
+        const estP = getPartsInZone(now, TZ_EST);
+        const istP = getPartsInZone(now, TZ_IST);
+        const estMs = Date.UTC(estP.year, estP.month - 1, estP.day, estP.hour, estP.minute);
+        const istMs = Date.UTC(istP.year, istP.month - 1, istP.day, istP.hour, istP.minute);
+        const diffHours = (istMs - estMs) / (1000 * 60 * 60);
+        const formattedDiff = Number.isInteger(diffHours) ? `${diffHours} hrs` : `${diffHours.toFixed(1)} hrs`;
+
+        offsetBadgeEl.textContent = `IST is +${formattedDiff} ahead`;
+        estZoneLabelEl.textContent = `${estP.tzShort || 'EST'} (New York)`;
+        convEstHeaderEl.textContent = `${estP.tzShort || 'EST'} Time`;
+      }
+
+      // Update Live Clocks every second
+      function updateLiveClocks() {
+        const now = new Date();
+
+        liveEstTimeEl.textContent = new Intl.DateTimeFormat('en-US', {
+          timeZone: TZ_EST,
+          hour: 'numeric',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        }).format(now);
+
+        liveEstDateEl.textContent = new Intl.DateTimeFormat('en-US', {
+          timeZone: TZ_EST,
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric'
+        }).format(now);
+
+        liveIstTimeEl.textContent = new Intl.DateTimeFormat('en-US', {
+          timeZone: TZ_IST,
+          hour: 'numeric',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        }).format(now);
+
+        liveIstDateEl.textContent = new Intl.DateTimeFormat('en-US', {
+          timeZone: TZ_IST,
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric'
+        }).format(now);
+
+        const estParts = getPartsInZone(now, TZ_EST);
+        const istParts = getPartsInZone(now, TZ_IST);
+
+        const estVibe = getBakeryVibe(estParts.hour, false);
+        estVibeBadgeEl.innerHTML = `<span>${estVibe.emoji}</span> <span>${estVibe.text}</span>`;
+
+        const istVibe = getBakeryVibe(istParts.hour, true);
+        istVibeBadgeEl.innerHTML = `<span>${istVibe.emoji}</span> <span>${istVibe.text}</span>`;
+
+        updateHourDifference(now);
+      }
+
+      // Compare two YYYY-MM-DD strings to show "Same day", "+1 day (Tomorrow)", etc.
+      function getDayOffsetLabel(baseDateStr, targetDateStr) {
+        const [by, bm, bd] = baseDateStr.split('-').map(Number);
+        const [ty, tm, td] = targetDateStr.split('-').map(Number);
+        const baseUtc = Date.UTC(by, bm - 1, bd);
+        const targetUtc = Date.UTC(ty, tm - 1, td);
+        const diffDays = Math.round((targetUtc - baseUtc) / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 0) return 'Same Day';
+        if (diffDays === 1) return 'Next Day (+1)';
+        if (diffDays === -1) return 'Prev Day (-1)';
+        return diffDays > 0 ? `+${diffDays} days` : `${diffDays} days`;
+      }
+
+      // Sync converter UI from a single Date instant
+      function syncConverterFromInstant(instantDate, sourceSide) {
+        const estP = getPartsInZone(instantDate, TZ_EST);
+        const istP = getPartsInZone(instantDate, TZ_IST);
+
+        if (sourceSide !== 'est') {
+          estDateInput.value = estP.dateStr;
+          estTimeInput.value = estP.timeStr;
+        }
+        if (sourceSide !== 'ist') {
+          istDateInput.value = istP.dateStr;
+          istTimeInput.value = istP.timeStr;
+        }
+
+        // Update relative day badges relative to today in each respective zone
+        const now = new Date();
+        const todayEstStr = getPartsInZone(now, TZ_EST).dateStr;
+        const todayIstStr = getPartsInZone(now, TZ_IST).dateStr;
+
+        const estTodayDiff = getDayOffsetLabel(todayEstStr, estP.dateStr);
+        estRelativeDayEl.textContent = estTodayDiff === 'Same Day' ? 'Today' : estTodayDiff;
+
+        const istToEstDiff = getDayOffsetLabel(estP.dateStr, istP.dateStr);
+        const istTodayDiff = getDayOffsetLabel(todayIstStr, istP.dateStr);
+        istRelativeDayEl.textContent = istToEstDiff === 'Same Day'
+          ? (istTodayDiff === 'Same Day' ? 'Today' : istTodayDiff)
+          : `${istToEstDiff} from EST`;
+
+        // Friendly summaries & vibes for chosen time
+        const estVibe = getBakeryVibe(estP.hour, false);
+        const istVibe = getBakeryVibe(istP.hour, true);
+
+        const est12 = format12Hour(instantDate, TZ_EST);
+        const ist12 = format12Hour(instantDate, TZ_IST);
+        const estReadable = formatReadableDate(instantDate, TZ_EST);
+        const istReadable = formatReadableDate(instantDate, TZ_IST);
+
+        estFriendlySummaryEl.innerHTML = `<span>${estVibe.emoji}</span> <span>${estReadable} • ${estVibe.text}</span>`;
+        istFriendlySummaryEl.innerHTML = `<span>${istVibe.emoji}</span> <span>${istReadable} • ${istVibe.text}</span>`;
+
+        const tzAbbr = estP.tzShort || 'EST';
+        invitePreviewTextEl.textContent = `"Let's call at ${est12} ${tzAbbr} (${estReadable}) / ${ist12} IST (${istReadable})! 🥐💕"`;
+      }
+
+      // Event Listeners for bi-directional editing
+      function handleEstChange() {
+        if (!estDateInput.value || !estTimeInput.value) return;
+        const instant = zonedWallTimeToDate(estDateInput.value, estTimeInput.value, TZ_EST);
+        syncConverterFromInstant(instant, 'est');
+      }
+
+      function handleIstChange() {
+        if (!istDateInput.value || !istTimeInput.value) return;
+        const instant = zonedWallTimeToDate(istDateInput.value, istTimeInput.value, TZ_IST);
+        syncConverterFromInstant(instant, 'ist');
+      }
+
+      estTimeInput.addEventListener('input', handleEstChange);
+      estDateInput.addEventListener('change', handleEstChange);
+      istTimeInput.addEventListener('input', handleIstChange);
+      istDateInput.addEventListener('change', handleIstChange);
+
+      // Reset to current moment
+      resetNowBtn.addEventListener('click', () => {
+        syncConverterFromInstant(new Date(), 'both');
+        showToast('Synced to right now! ⏰💕');
+      });
+
+      // Quick Preset Buttons
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const zoneType = btn.getAttribute('data-preset-zone');
+          const hour = String(btn.getAttribute('data-preset-hour')).padStart(2, '0');
+          const min = String(btn.getAttribute('data-preset-min')).padStart(2, '0');
+          const timeStr = `${hour}:${min}`;
+
+          if (zoneType === 'est') {
+            const baseDate = estDateInput.value || getPartsInZone(new Date(), TZ_EST).dateStr;
+            estDateInput.value = baseDate;
+            estTimeInput.value = timeStr;
+            handleEstChange();
+          } else {
+            const baseDate = istDateInput.value || getPartsInZone(new Date(), TZ_IST).dateStr;
+            istDateInput.value = baseDate;
+            istTimeInput.value = timeStr;
+            handleIstChange();
+          }
+          showToast('Sweet call window selected! 🧁');
+        });
+      });
+
+      // Toast helper
+      let toastTimeout;
+      function showToast(message) {
+        toastMessageEl.textContent = message;
+        toastEl.classList.remove('translate-y-24', 'opacity-0');
+        toastEl.classList.add('translate-y-0', 'opacity-100');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastEl.classList.add('translate-y-24', 'opacity-0');
+          toastEl.classList.remove('translate-y-0', 'opacity-100');
+        }, 2600);
+      }
+
+      // Copy Invite Button using execCommand fallback for iframe/mobile reliability
+      copyInviteBtn.addEventListener('click', () => {
+        const textToCopy = invitePreviewTextEl.textContent.replace(/^"|"$/g, '');
+        const tempInput = document.createElement('textarea');
+        tempInput.value = textToCopy;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, 99999);
+
+        try {
+          document.execCommand('copy');
+          showToast('Date invite copied! Ready to paste 💌');
+        } catch (err) {
+          showToast('Could not copy automatically—select text above!');
+        }
+        document.body.removeChild(tempInput);
+      });
+
+      // Pull Another Sweet Note
+      newNoteBtn.addEventListener('click', () => {
+        let nextIndex;
+        do {
+          nextIndex = Math.floor(Math.random() * loveNotes.length);
+        } while (nextIndex === currentNoteIndex && loveNotes.length > 1);
+
+        currentNoteIndex = nextIndex;
+        loveNoteTextEl.style.opacity = '0';
+        setTimeout(() => {
+          loveNoteTextEl.textContent = `"${loveNotes[currentNoteIndex]}"`;
+          loveNoteTextEl.style.transition = 'opacity 0.3s ease';
+          loveNoteTextEl.style.opacity = '1';
+        }, 150);
+      });
+
+      // Initialize on load
+      updateLiveClocks();
+      syncConverterFromInstant(new Date(), 'both');
+      setInterval(updateLiveClocks, 1000);
+    })();
+  </script>
+</body>
+</html>
